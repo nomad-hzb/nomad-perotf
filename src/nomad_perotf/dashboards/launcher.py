@@ -13,56 +13,46 @@ _PAGE = """<!doctype html>
 <style>
   :root {
     --bg: #ffffff; --text: #1d1d1f; --muted: #5f6368;
-    --primary: #2a4cdf; --border: #d0d4dc;
+    --primary: #2a4cdf; --on-primary: #ffffff; --border: #d0d4dc;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #121212; --text: #ececec; --muted: #a0a4ab;
-      --primary: #7c93ff; --border: #3a3d45;
+      --primary: #7c93ff; --on-primary: #101530; --border: #3a3d45;
     }
   }
-  html, body { height: 100%; }
   body {
-    margin: 0; background: var(--bg); color: var(--text);
+    margin: 0; padding: 24px 16px; background: var(--bg); color: var(--text);
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    display: flex; flex-direction: column;
   }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 8px; }
   p { line-height: 1.5; color: var(--muted); }
-  #message { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
-  #message h1 { font-size: 1.4rem; margin: 0 0 8px; }
-  #bar {
-    display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    padding: 6px 12px; font-size: 0.85rem; color: var(--muted);
-    border-bottom: 1px solid var(--border);
+  a.button {
+    display: inline-block; background: var(--primary); color: var(--on-primary);
+    padding: 10px 18px; border-radius: 6px; text-decoration: none; font-weight: 600;
   }
-  #bar a { color: var(--primary); font-weight: 600; text-decoration: none; }
-  #frame { flex: 1; width: 100%; border: 0; min-height: 0; background: var(--bg); }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
-<div id="bar" class="hidden">
-  <span id="who"></span>
-  <span>
-    Apps not showing? Start your Voila tool under <em>NORTH</em>, or
-    <a id="newtab" target="_blank" rel="noopener">open them in a new tab</a>.
-  </span>
-</div>
-<main id="message">
+<main>
   <h1>peroTF Analysis Tools</h1>
   <p id="status">Checking your NOMAD login ...</p>
+  <a id="open" class="button hidden" target="_blank" rel="noopener">
+    Open the peroTF Analysis Tools
+  </a>
+  <p>
+    The first start of your Voila tool can take a minute. If the page does not open, start the
+    tool once under <em>NORTH</em> in the left menu and try again.
+  </p>
 </main>
-<iframe id="frame" class="hidden" title="peroTF Analysis Tools"></iframe>
 <script id="config" type="application/json">__CONFIG__</script>
 <script>
 (function () {
   var config = JSON.parse(document.getElementById('config').textContent);
   var status = document.getElementById('status');
-  var message = document.getElementById('message');
-  var bar = document.getElementById('bar');
-  var who = document.getElementById('who');
-  var newtab = document.getElementById('newtab');
-  var frame = document.getElementById('frame');
+  var button = document.getElementById('open');
 
   if (!config.notebook_path) {
     status.textContent =
@@ -89,18 +79,15 @@ _PAGE = """<!doctype html>
         config.north_path.replace(/\\/+$/, '') + '/user/' + encodeURIComponent(user.username) +
         '/voila/voila/render/' + notebook;
       if (window.top === window) {
-        // Opened as its own tab: go straight to the apps.
+        // Opened as its own tab (the dashboard's only launch mode): go straight to the apps.
         status.textContent = 'Opening the peroTF Analysis Tools ...';
         window.location.replace(link);
         return;
       }
-      // Embedded in the NOMAD GUI: show the apps right here.
-      who.textContent = 'Signed in as ' + user.username;
-      newtab.href = link;
-      frame.src = link;
-      message.classList.add('hidden');
-      bar.classList.remove('hidden');
-      frame.classList.remove('hidden');
+      // Shown inside another page: the browser blocks Voila there, so offer a plain link.
+      button.href = link;
+      status.textContent = 'Signed in as ' + user.username + '.';
+      button.classList.remove('hidden');
     })
     .catch(function () {
       status.textContent = 'Could not reach NOMAD to check your login. Reload the page.';

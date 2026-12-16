@@ -13,9 +13,9 @@ class PerotfToolsDashboardEntryPoint(DashboardEntryPoint):
         '',
         description=(
             'Path of the App Dashboard notebook inside the voila NORTH tool, e.g. '
-            '"uploads/<upload folder>/Voila-Apps-V2/apps/App_dashboard/'
-            'app_dashboard.ipynb". Set it in the plugin options of the '
-            'deployment. '
+            '"projects/<project id>/Voila-Apps-V2/apps/App_dashboard/'
+            'app_dashboard.ipynb" (NOMAD 2.0.2; "uploads/<name>-<id>/..." before). '
+            'Set it in the plugin options of the deployment. '
             'While it is empty the dashboard only says it is not configured.'
         ),
     )
@@ -42,5 +42,7 @@ perotf_analysis_tools = PerotfToolsDashboardEntryPoint(
         'tool of your own NOMAD account.'
     ),
     id_url_safe='perotf-tools',
-    launch_modes=['embedded', 'tab'],
+    # 'tab' only: Voila (NORTH) cannot be shown inside the Dashboards page, the browser
+    # blocks it, and with one mode the card has a single click that opens the apps.
+    launch_modes=['tab'],
 )
