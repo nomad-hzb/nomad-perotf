@@ -45,3 +45,12 @@ def test_markup_in_a_setting_cannot_leave_the_script_element():
 def test_load_returns_an_app_with_one_route():
     app = perotf_analysis_tools.load()
     assert '/' in {route.path for route in app.routes}
+
+
+def test_page_embeds_the_apps_and_offers_a_new_tab_link():
+    page = render_page(NOTEBOOK)
+    assert '<iframe id="frame"' in page
+    assert 'id="newtab"' in page
+    # opened as its own tab (not inside the GUI) the page goes straight to the apps
+    assert 'window.top === window' in page
+    assert 'window.location.replace(link)' in page
