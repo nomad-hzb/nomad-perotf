@@ -42,7 +42,9 @@ perotf_analysis_tools = PerotfToolsDashboardEntryPoint(
         'tool of your own NOMAD account.'
     ),
     id_url_safe='perotf-tools',
-    # 'tab' only: Voila (NORTH) cannot be shown inside the Dashboards page, the browser
-    # blocks it, and with one mode the card has a single click that opens the apps.
-    launch_modes=['tab'],
+    # 'embedded' shows the apps inside the Dashboards page, 'tab' opens a new tab.
+    # Embedding needs NORTH pages that may be framed (deployment nginx) and a browser
+    # that lets the nomad-lab.eu login run in a frame; else the page links to a new tab.
+    # Set `launch_modes: ["tab"]` in the plugin options to offer only the new tab.
+    launch_modes=['embedded', 'tab'],
 )

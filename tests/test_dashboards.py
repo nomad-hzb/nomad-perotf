@@ -20,7 +20,7 @@ def test_entry_point_is_a_dashboard_without_notebook_by_default():
     assert perotf_analysis_tools.entry_point_type == 'dashboard'
     assert perotf_analysis_tools.id_url_safe == 'perotf-tools'
     assert perotf_analysis_tools.notebook_path == ''
-    assert perotf_analysis_tools.launch_modes == ['tab']
+    assert perotf_analysis_tools.launch_modes == ['embedded', 'tab']
     # the GUI only receives the base fields
     assert 'notebook_path' not in perotf_analysis_tools.dict_safe()
 
@@ -47,11 +47,10 @@ def test_load_returns_an_app_with_one_route():
     assert '/' in {route.path for route in app.routes}
 
 
-def test_page_redirects_when_opened_as_a_tab_and_offers_a_link_otherwise():
+def test_page_embeds_the_apps_and_offers_a_new_tab_link():
     page = render_page(NOTEBOOK)
-    # opened as its own tab (not inside another page) it goes straight to the apps
+    assert '<iframe id="frame"' in page
+    assert 'id="newtab"' in page
+    # opened as its own tab (not inside the GUI) the page goes straight to the apps
     assert 'window.top === window' in page
     assert 'window.location.replace(link)' in page
-    # shown inside another page the browser blocks Voila, so there is only a plain link
-    assert '<iframe' not in page
-    assert 'id="open"' in page
